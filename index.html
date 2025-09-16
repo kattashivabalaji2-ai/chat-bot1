@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Import Google Fonts for a modern, clean look */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif; /* Set the primary font to Poppins */
+            background: #111827; /* Set a deep charcoal background color for the page */
+            display: flex; /* Use flexbox for centering content */
+            justify-content: center; /* Center content horizontally */
+            align-items: center; /* Center content vertically */
+            min-height: 100vh; /* Ensure the body takes at least the full viewport height */
+            margin: 0; /* Remove default body margin */
+            padding: 20px; /* Add padding around the content */
+            box-sizing: border-box; /* Include padding and border in the element's total width and height */
+            color: #d1d5db; /* Set a light gray text color for contrast against the dark background */
+        }
+
+        .chat-container {
+            width: 100%; /* Make the container take full width of its parent */
+            max-width: 700px; /* Set a maximum width for the chat container */
+            height: 90vh; /* Set the height of the chat container to 90% of the viewport height */
+            display: flex; /* Use flexbox for the container's internal layout */
+            flex-direction: column; /* Arrange child elements vertically */
+            background-color: #1f2937; /* Set a dark background color for the chat container */
+            border-radius: 2rem; /* Apply a large border radius for rounded corners */
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); /* Add a pronounced shadow for depth */
+            overflow: hidden; /* Hide any content that overflows the container */
+            position: relative; /* Establish a positioning context for absolutely positioned children */
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #374151, #1f2937); /* Apply a subtle dark gradient background */
+            color: #e5e7eb; /* Set header text color to a lighter shade of gray */
+            padding: 2.5rem; /* Add generous padding inside the header */
+            border-top-left-radius: 2rem; /* Round the top-left corner */
+            border-top-right-radius: 2rem; /* Round the top-right corner */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4); /* Add a subtle text shadow for better readability */
+            text-align: center; /* Center align the text in the header */
+            border-bottom: 2px solid #4b5563; /* Add a bottom border for separation */
+        }
+
+        .chat-messages {
+            flex-grow: 1; /* Allow messages area to grow and take available space */
+            padding: 2rem; /* Add padding inside the messages area */
+            overflow-y: auto; /* Enable vertical scrolling if content exceeds height */
+            display: flex; /* Use flexbox for message layout */
+            flex-direction: column; /* Stack messages vertically */
+            gap: 1.5rem; /* Add space between individual messages */
+        }
+        
+        /* Custom scrollbar styling for a cleaner look */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px; /* Set the width of the scrollbar */
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1f2937; /* Set the background color of the scrollbar track */
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background-color: #4b5563; /* Set the color of the scrollbar thumb */
+            border-radius: 4px; /* Round the corners of the scrollbar thumb */
+        }
+
+        .message-bubble {
+            max-width: 80%; /* Limit the maximum width of message bubbles */
+            padding: 1.25rem 1.75rem; /* Add padding inside message bubbles */
+            border-radius: 1.75rem; /* Apply rounded corners to message bubbles */
+            line-height: 1.6; /* Set line height for better readability */
+            animation: messageIn 0.5s ease-out; /* Apply an animation for incoming messages */
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Smooth transitions for transform and shadow */
+        }
+
+        /* Keyframes for the message entry animation */
+        @keyframes messageIn {
+            from { transform: translateY(20px); opacity: 0; } /* Start from slightly below and invisible */
+            to { transform: translateY(0); opacity: 1; } /* End at normal position and fully visible */
+        }
+
+        .user-message {
+            background-color: #4b5563; /* Darker background for user messages */
+            color: #e5e7eb; /* Light text color for user messages */
+            align-self: flex-end; /* Align user messages to the right */
+            border-bottom-right-radius: 0.75rem; /* Adjust bottom-right radius for a speech bubble effect */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Add shadow to user messages */
+        }
+        
+        .bot-message {
+            background: linear-gradient(45deg, #6366f1, #a855f7); /* Vibrant gradient for bot messages */
+            color: white; /* White text color for bot messages */
+            align-self: flex-start; /* Align bot messages to the left */
+            border-bottom-left-radius: 0.75rem; /* Adjust bottom-left radius for a speech bubble effect */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3); /* Add shadow to bot messages */
+        }
+
+        .message-input-container {
+            padding: 1.5rem; /* Add padding around the input area */
+            background-color: #1f2937; /* Dark background for the input container */
+            border-top: 1px solid #374151; /* Add a top border for separation */
+        }
+        
+        .input-box {
+            display: flex; /* Use flexbox for input and button layout */
+            gap: 1rem; /* Space between input field and button */
+            background-color: #2b3341; /* Dark background for the input field */
+            border-radius: 9999px; /* Make the input box fully rounded */
+            border: 2px solid #4b5563; /* Add a border to the input box */
+            overflow: hidden; /* Hide overflow content */
+            padding: 0.75rem; /* Add padding inside the input box */
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2); /* Add a subtle shadow */
+            transition: border-color 0.3s; /* Smooth transition for border color change */
+        }
+
+        .input-box:focus-within {
+            border-color: #a855f7; /* Change border color when input is focused */
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.4); /* Add a glow effect when focused */
+        }
+        
+        .input-box input {
+            flex-grow: 1; /* Allow input field to take available space */
+            border: none; /* Remove default border */
+            padding: 0.75rem 1.5rem; /* Add padding to the input field */
+            outline: none; /* Remove outline on focus */
+            font-size: 1rem; /* Set font size */
+            background: transparent; /* Make background transparent */
+            color: #e5e7eb; /* Set text color */
+        }
+
+        .input-box input::placeholder {
+            color: #9ca3af; /* Style for placeholder text */
+        }
+        
+        .input-box button {
+            background: linear-gradient(45deg, #38bdf8, #818cf8); /* Vibrant gradient for the send button */
+            color: white; /* White text color for the button */
+            padding: 0.75rem 2rem; /* Padding for the button */
+            border-radius: 9999px; /* Fully rounded button */
+            font-weight: 600; /* Semi-bold font weight */
+            cursor: pointer; /* Indicate clickable element */
+            border: none; /* Remove default border */
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s; /* Smooth transitions for hover effects */
+        }
+
+        .input-box button:hover {
+            transform: scale(1.05); /* Slightly enlarge button on hover */
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3); /* Enhance shadow on hover */
+            background: linear-gradient(45deg, #38a6e0, #7480e0); /* Slightly darker gradient on hover */
+        }
+        
+        .typing-indicator {
+            align-self: flex-start; /* Align typing indicator to the left */
+            animation: fadeIn 0.5s ease-in-out; /* Fade-in animation */
+            color: #9ca3af; /* Muted text color for indicator */
+            font-style: italic; /* Italicize the text */
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <header class="chat-header">
+            <h1 class="text-3xl font-bold">Nexus</h1>
+             <p class="text-base opacity-90 mt-2">Your AI assistant</p> 
+        </header>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="message-bubble bot-message">
+              Hello there! I'm a powerful AI assistant. How can I help you today?
+            </div>
+        </div>
+
+        <div class="message-input-container">
+            <div class="input-box">
+                <input type="text" id="user-input" placeholder="Type your message...">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get references to the DOM elements
+        const chatMessages = document.getElementById('chat-messages'); // The div where messages are displayed
+        const userInput = document.getElementById('user-input'); // The text input field
+        const sendBtn = document.getElementById('send-btn'); // The send button
+
+        // ** API Key (This should be handled securely in a real application) **
+        // In a production environment, this key should not be hardcoded directly in the HTML/JavaScript.
+        // It should be stored securely on a server or in environment variables.
+        const apiKey = "AIzaSyAn4R_DWWsJ4r1q_XabB06Z2C9oOZl93ZI"; 
+
+        // Function to add a new message to the chat window
+        function addMessage(sender, message) {
+            const messageElement = document.createElement('div'); // Create a new div element for the message
+            // Add appropriate CSS classes based on the sender ('user' or 'bot')
+            messageElement.classList.add('message-bubble', sender === 'user' ? 'user-message' : 'bot-message');
+            messageElement.innerHTML = `<span>${message}</span>`; // Set the message content
+            chatMessages.appendChild(messageElement); // Append the new message to the chat messages container
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to the latest message
+        }
+
+        // Function to handle sending a message and getting a response from the API
+        async function sendMessage() {
+            const userText = userInput.value.trim(); // Get the user's input and remove leading/trailing whitespace
+            if (userText === '') return; // If the input is empty, do nothing
+
+            addMessage('user', userText); // Add the user's message to the chat display
+            userInput.value = ''; // Clear the input field
+
+            // Create and display a typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('typing-indicator', 'message-bubble');
+            typingIndicator.textContent = 'Thinking...';
+            chatMessages.appendChild(typingIndicator); // Add the typing indicator to the chat
+            chatMessages.scrollTop = chatMessages.scrollHeight; // Scroll down to show the indicator
+
+            // Construct the API URL for the Gemini model
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            // Define the payload for the API request
+            const payload = {
+                contents: [{ // The content to send to the model
+                    parts: [{ text: userText }] // The user's input as text
+                }],
+                tools: [{ "google_search": {} }] // Enable the Google Search tool for the model
+            };
+
+            try {
+                // Send the POST request to the Gemini API
+                const response = await fetch(apiUrl, {
+                    method: 'POST', // Use the POST HTTP method
+                    headers: { 'Content-Type': 'application/json' }, // Set the content type to JSON
+                    body: JSON.stringify(payload) // Convert the payload object to a JSON string
+                });
+
+                // Check if the API response was successful
+                if (!response.ok) {
+                    throw new Error('API response was not ok'); // Throw an error if the response status is not 2xx
+                }
+
+                // Parse the JSON response from the API
+                const result = await response.json();
+                // Extract the bot's response text from the result
+                const botResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                chatMessages.removeChild(typingIndicator); // Remove the typing indicator from the chat
+                if (botResponse) {
+                    addMessage('bot', botResponse); // Add the bot's response to the chat display
+                } else {
+                    // If no response text is found, display an error message
+                    addMessage('bot', "I'm sorry, I couldn't get a response. Please try again.");
+                }
+            } catch (error) {
+                chatMessages.removeChild(typingIndicator); // Remove the typing indicator in case of error
+                // Display an error message to the user
+                addMessage('bot', "Oops! Something went wrong. Please check your API key and network connection.");
+                console.error('API Error:', error); // Log the error to the console for debugging
+            }
+        }
+
+        // Add event listeners for sending messages
+        sendBtn.addEventListener('click', sendMessage); // Trigger sendMessage when the send button is clicked
+        userInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') { // Check if the pressed key is 'Enter'
+                sendMessage(); // Trigger sendMessage if 'Enter' key is pressed
+            }
+        });
+    </script>
+</body>
+</html>
